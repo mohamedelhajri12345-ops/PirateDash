@@ -24,11 +24,13 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.CornerRadius
@@ -45,6 +47,7 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.draw.alpha
@@ -56,6 +59,8 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.isActive
+import kotlin.math.exp
 import com.mohamedelhajri.starpuzzle.R
 import com.mohamedelhajri.starpuzzle.audio.SoundManager
 import com.mohamedelhajri.starpuzzle.core.BlockBlastCore
@@ -152,8 +157,23 @@ fun BlockBlastGameScreen(
     var version by remember { mutableIntStateOf(0) } // triggers redraw after each move
 
     var draggingIndex by remember { mutableIntStateOf(-1) }
-    var dragPos by remember { mutableStateOf(Offset.Zero) }
     val pickupAnim = remember { Animatable(1f) }
+
+    // ---------------- HAND MODEL (v9.0.0) ----------------
+    // Raw finger target, the weighted rendered position, and the lift progress.
+    // Phase: 0 idle, 1 following the finger, 2 snapping into the grid, 3 springing back.
+    var dragTarget by remember { mutableStateOf(Offset.Zero) }
+    var dragRender by remember { mutableStateOf(Offset.Zero) }
+    var liftT by remember { mutableFloatStateOf(0f) }
+    var dragPhase by remember { mutableIntStateOf(0) }
+    var snapFrom by remember { mutableStateOf(Offset.Zero) }
+    var snapTo by remember { mutableStateOf(Offset.Zero) }
+    var snapT by remember { mutableFloatStateOf(0f) }
+    var pendingDrop by remember { mutableStateOf<Triple<Int, Int, Int>?>(null) }
+    var canvasW by remember { mutableFloatStateOf(0f) }
+    var canvasH by remember { mutableFloatStateOf(0f) }
+    var impactAt by remember { mutableStateOf<Offset?>(null) }
+    val impactAnim = remember { Animatable(1f) }
 
     // clear-line burst effects
     var burstSeed by remember { mutableStateOf<BurstSeed?>(null) }
@@ -248,6 +268,65 @@ fun BlockBlastGameScreen(
         else pickupAnim.snapTo(1f)
     }
 
+    // ---------------- HAND MODEL LOOP ----------------
+    // Weighted follow (the piece trails the finger a few frames), magnetic assist
+    // toward the grid, snap-in on a valid release, spring back on a rejected one.
+    LaunchedEffect(draggingIndex, dragPhase) {
+        if (draggingIndex < 0) { liftT = 0f; return@LaunchedEffect }
+        var last = 0L
+        while (isActive) {
+            withFrameNanos { now ->
+                val dt = if (last == 0L) 0.016f else ((now - last) / 1_000_000_000f).coerceIn(0.001f, 0.05f)
+                last = now
+                if (canvasW <= 0f || canvasH <= 0f) return@withFrameNanos
+                val g = geometry(canvasW, canvasH)
+                when (dragPhase) {
+                    1 -> {
+                        liftT = (liftT + dt / LIFT_SECONDS).coerceAtMost(1f)
+                        val follow = 1f - exp(-dt * FOLLOW_RATE)
+                        dragRender = lerpOffset(dragRender, dragTarget, follow)
+                        val held = core.tray.getOrNull(draggingIndex)
+                        if (held != null) {
+                            val lift = g.cell * LIFT_CELLS * easeOutCubic(liftT)
+                            val rc = g.boardAnchor(Offset(dragRender.x, dragRender.y - lift), held, core)
+                            if (rc != null) {
+                                val center = g.anchorCenter(held, rc.first, rc.second)
+                                dragRender = lerpOffset(
+                                    dragRender,
+                                    Offset(center.x, center.y + lift),
+                                    MAGNET_STRENGTH
+                                )
+                            }
+                        }
+                    }
+                    2 -> {
+                        snapT = (snapT + dt / SNAP_SECONDS).coerceAtMost(1f)
+                        val e = easeOutCubic(snapT)
+                        dragRender = lerpOffset(snapFrom, snapTo, e)
+                        liftT = (1f - e).coerceAtLeast(0f)
+                        if (snapT >= 1f) {
+                            val drop = pendingDrop
+                            pendingDrop = null
+                            dragPhase = 0
+                            draggingIndex = -1
+                            if (drop != null) {
+                                impactAt = snapTo
+                                commitPlacement(drop.first, drop.second, drop.third)
+                                scope.launch { impactAnim.snapTo(0f); impactAnim.animateTo(1f, tween(260)) }
+                            }
+                        }
+                    }
+                    3 -> {
+                        snapT = (snapT + dt / RETURN_SECONDS).coerceAtMost(1f)
+                        dragRender = lerpOffset(snapFrom, snapTo, easeOutBack(snapT))
+                        liftT = (1f - snapT).coerceAtLeast(0f)
+                        if (snapT >= 1f) { dragPhase = 0; draggingIndex = -1 }
+                    }
+                }
+            }
+        }
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -299,6 +378,7 @@ fun BlockBlastGameScreen(
             modifier = Modifier
                 .fillMaxWidth()
                 .weight(1f)
+                .onSizeChanged { canvasW = it.width.toFloat(); canvasH = it.height.toFloat() }
                 .pointerInput(Unit) {
                     detectDragGestures(
                         onDragStart = { offset ->
@@ -306,28 +386,54 @@ fun BlockBlastGameScreen(
                             val idx = g.trayIndexAt(offset)
                             if (idx >= 0 && core.tray.getOrNull(idx) != null) {
                                 draggingIndex = idx
-                                dragPos = offset
+                                // the piece is born in its slot and travels to the finger
+                                dragRender = g.traySlotCenter(idx)
+                                dragTarget = offset
+                                liftT = 0f
+                                dragPhase = 1
+                                pendingDrop = null
+                                impactAt = null
                                 haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                                 soundManager.play(SoundManager.Sfx.PICKUP)
                             }
                         },
                         onDrag = { change, _ ->
-                            dragPos = change.position
+                            if (dragPhase == 1) dragTarget = change.position
                         },
                         onDragEnd = {
-                            val g = geometry(size.width.toFloat(), size.height.toFloat())
-                            val piece = core.tray.getOrNull(draggingIndex)
-                            val lifted = Offset(dragPos.x, dragPos.y - g.cell * 1.6f)
-                            val rc = g.boardAnchor(lifted, piece, core)
-                            if (rc != null) commitPlacement(draggingIndex, rc.first, rc.second)
-                            else {
-                                // invalid release: audible + tactile rejection (§9)
-                                soundManager.play(SoundManager.Sfx.INVALID)
-                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                            if (dragPhase == 1) {
+                                val g = geometry(size.width.toFloat(), size.height.toFloat())
+                                val piece = core.tray.getOrNull(draggingIndex)
+                                val lifted = Offset(dragRender.x, dragRender.y - g.cell * LIFT_CELLS * easeOutCubic(liftT))
+                                val rc = g.boardAnchor(lifted, piece, core)
+                                if (rc != null && piece != null) {
+                                    // snap-in: the piece locks to the grid before it commits
+                                    snapFrom = dragRender
+                                    snapTo = g.anchorCenter(piece, rc.first, rc.second)
+                                    snapT = 0f
+                                    pendingDrop = Triple(draggingIndex, rc.first, rc.second)
+                                    dragPhase = 2
+                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                } else {
+                                    // spring back home, with an audible rejection
+                                    snapFrom = dragRender
+                                    snapTo = g.traySlotCenter(draggingIndex)
+                                    snapT = 0f
+                                    dragPhase = 3
+                                    soundManager.play(SoundManager.Sfx.INVALID)
+                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                }
                             }
-                            draggingIndex = -1
                         },
-                        onDragCancel = { draggingIndex = -1 }
+                        onDragCancel = {
+                            if (draggingIndex >= 0) {
+                                val g = geometry(size.width.toFloat(), size.height.toFloat())
+                                snapFrom = dragRender
+                                snapTo = g.traySlotCenter(draggingIndex)
+                                snapT = 0f
+                                dragPhase = 3
+                            }
+                        }
                     )
                 }
         ) {
@@ -363,7 +469,8 @@ fun BlockBlastGameScreen(
             // ---- drop preview ghost ----
             val piece = core.tray.getOrNull(draggingIndex)
             if (draggingIndex >= 0 && piece != null) {
-                val lifted = Offset(dragPos.x, dragPos.y - g.cell * 1.6f)
+                val lift = g.cell * LIFT_CELLS * easeOutCubic(liftT)
+                val lifted = Offset(dragRender.x, dragRender.y - lift)
                 val rc = g.boardAnchor(lifted, piece, core)
                 if (rc != null) {
                     // predicted clear-lines glow (BB lights up the lines that WILL explode)
@@ -580,12 +687,35 @@ fun BlockBlastGameScreen(
                 }
             }
 
-            // ---- dragged piece follows the finger ----
+            // ---- dragged piece follows the weighted hand position ----
             if (draggingIndex >= 0 && piece != null) {
-                val c = g.cell * pickupAnim.value
+                val lift = g.cell * LIFT_CELLS * easeOutCubic(liftT)
+                val grow = 1f + 0.18f * easeOutCubic(liftT)
+                val c = g.cell * grow
                 val w = piece.cols * c
                 val h = piece.rows * c
-                drawPiece(piece, dragPos.x - w / 2f, dragPos.y - h / 2f - g.cell * 1.6f, w, h, c, texture)
+                val px = dragRender.x - w / 2f
+                val py = dragRender.y - h / 2f - lift
+                // soft contact shadow: grows and fades as the piece lifts off the tray
+                drawOval(
+                    color = Color.Black.copy(alpha = 0.22f * easeOutCubic(liftT)),
+                    topLeft = Offset(px + w * 0.06f, py + h + lift * 0.55f),
+                    size = Size(w * 0.88f, h * 0.16f)
+                )
+                drawPiece(piece, dragRender.x - w / 2f, dragRender.y - h / 2f - lift, w, h, c, texture)
+            }
+
+            // ---- landing impact ring ----
+            impactAt?.let { at ->
+                val it2 = impactAnim.value
+                if (it2 < 1f) {
+                    drawCircle(
+                        color = Color.White.copy(alpha = (1f - it2) * 0.45f),
+                        radius = g.cell * (0.6f + it2 * 2.2f),
+                        center = at,
+                        style = Stroke(width = g.cell * 0.10f * (1f - it2))
+                    )
+                }
             }
         }
 
@@ -698,6 +828,32 @@ fun BlockBlastGameScreen(
 }
 
 // ----------------------------------------------------------------
+// Hand model tuning (v9.0.0). One place to make the drag feel heavier
+// or snappier without touching the interaction code.
+// ----------------------------------------------------------------
+private const val LIFT_CELLS = 1.55f      // how far above the finger the piece floats
+private const val LIFT_SECONDS = 0.09f    // time to reach full lift
+private const val FOLLOW_RATE = 26f       // higher = tighter follow, lower = heavier
+private const val MAGNET_STRENGTH = 0.18f // pull toward a valid grid slot
+private const val SNAP_SECONDS = 0.07f    // lock-in time on a valid drop
+private const val RETURN_SECONDS = 0.20f  // spring-back time on a rejected drop
+
+private fun lerpOffset(a: Offset, b: Offset, t: Float): Offset =
+    Offset(a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t)
+
+private fun easeOutCubic(t: Float): Float {
+    val u = t.coerceIn(0f, 1f) - 1f
+    return u * u * u + 1f
+}
+
+private fun easeOutBack(t: Float): Float {
+    val c1 = 1.70158f
+    val c3 = c1 + 1f
+    val u = t.coerceIn(0f, 1f) - 1f
+    return 1f + c3 * u * u * u + c1 * u * u
+}
+
+// ----------------------------------------------------------------
 // Geometry — all in canvas pixels, computed from the canvas size
 // ----------------------------------------------------------------
 private data class GameGeometry(
@@ -706,6 +862,20 @@ private data class GameGeometry(
     val trayX: Float, val trayY: Float, val slotW: Float, val slotH: Float,
     val slotGap: Float, val previewCell: Float
 ) {
+    /** Center of a tray slot in canvas pixels (where a lifted piece is born / returns). */
+    fun traySlotCenter(i: Int): Offset =
+        Offset(trayX + i * (slotW + slotGap) + slotW / 2f, trayY + slotH / 2f)
+
+    /** Center of a piece footprint when anchored at (row, col). */
+    fun anchorCenter(piece: BlockPiece, row: Int, col: Int): Offset {
+        val w = piece.cols * (cell + gap) - gap
+        val h = piece.rows * (cell + gap) - gap
+        return Offset(
+            boardX + pad + col * (cell + gap) + w / 2f,
+            boardY + pad + row * (cell + gap) + h / 2f
+        )
+    }
+
     /** Easy pickup: generous hitbox around each tray slot. */
     fun trayIndexAt(offset: Offset): Int {
         val slack = 90f
