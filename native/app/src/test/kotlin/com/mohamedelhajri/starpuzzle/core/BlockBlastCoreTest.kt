@@ -24,11 +24,16 @@ class BlockBlastCoreTest {
         assertEquals(8, BlockBlastSpec.SIZE)
         assertEquals(26, BlockBlastSpec.SHAPES.size)
         assertEquals(8, BlockBlastSpec.COLORS.size)
-        // 4 vibrant shop skins, 8 colors each
-        assertEquals(4, BlockBlastSpec.SKINS.size)
+        // 5 vibrant shop skins (v9.0.0 adds "Block Magic"), 8 colors each
+        assertEquals(5, BlockBlastSpec.SKINS.size)
         assertTrue(BlockBlastSpec.SKINS.all { it.colors.size == 8 })
-        // reference-package catalogs: 11 cell styles, 5 clear effects
-        assertEquals(11, BlockBlastSpec.CELL_SKINS.size)
+        // reference-package catalogs + "Magic Cubes" glossy skin = 12 styles
+        assertEquals(12, BlockBlastSpec.CELL_SKINS.size)
+        // ids stay unique and cover the whole range
+        assertEquals(
+            (0 until 12).toList(),
+            BlockBlastSpec.CELL_SKINS.map { it.id }.sorted()
+        )
         assertEquals(5, BlockBlastSpec.CLEAR_EFFECTS.size)
         // new deterministic scoring (§17): 100/300/600/1000 + combo bonus
         assertTrue(BlockBlastSpec.LINE_SCORES.contentEquals(intArrayOf(0, 100, 300, 600, 1000)))
