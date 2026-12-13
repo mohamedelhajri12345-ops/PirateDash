@@ -131,34 +131,16 @@ fun BlockBlastMenuScreen(
             ) {
                 Spacer(Modifier.height(20.dp))
 
-                // ---- STAR PUZZLE logo: five-point star + wordmark ----
-                Canvas(modifier = Modifier.size(64.dp)) {
-                    val r = size.minDimension / 2f
-                    val c = Offset(size.width / 2f, size.height / 2f + r * 0.06f)
-                    val path = Path()
-                    for (i in 0 until 10) {
-                        val rad = if (i % 2 == 0) r else r * 0.45f
-                        val a = -Math.PI / 2f + i * Math.PI / 5f
-                        val x = c.x + rad * kotlin.math.cos(a).toFloat()
-                        val y = c.y + rad * kotlin.math.sin(a).toFloat()
-                        if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
-                    }
-                    path.close()
-                    drawPath(path, Color(0xFFFFD34E), style = Fill)
-                }
-                Text(
-                    "STAR PUZZLE",
-                    color = Color.White,
-                    fontWeight = FontWeight.Black,
-                    fontSize = 30.sp,
-                    letterSpacing = 3.sp
-                )
-                Text(
-                    "by RENDER",
-                    color = Color.White.copy(alpha = 0.55f),
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 12.sp,
-                    letterSpacing = 4.sp
+                // ---- BLOCK MAGIC logo (art pack) ----
+                androidx.compose.foundation.Image(
+                    painter = androidx.compose.ui.res.painterResource(
+                        com.mohamedelhajri.starpuzzle.R.drawable.logo_blockmagic
+                    ),
+                    contentDescription = "Block Magic",
+                    contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+                    modifier = Modifier
+                        .fillMaxWidth(0.86f)
+                        .height(190.dp)
                 )
 
                 Spacer(Modifier.height(22.dp))
@@ -264,11 +246,17 @@ fun BlockBlastMenuScreen(
                         },
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("\u2699", color = Color.White, fontSize = 22.sp)
+                    androidx.compose.foundation.Image(
+                        painter = androidx.compose.ui.res.painterResource(
+                            com.mohamedelhajri.starpuzzle.R.drawable.ic_settings_3d
+                        ),
+                        contentDescription = "Settings",
+                        modifier = Modifier.size(40.dp)
+                    )
                 }
             }
             Text(
-                "STAR PUZZLE \u2022 by RENDER \u2022 v8.5.0 \u2022 offline",
+                "BLOCK MAGIC \u2022 by RENDER \u2022 v9.0.0 \u2022 offline",
                 color = Color.White.copy(alpha = 0.40f),
                 fontSize = 10.sp,
                 letterSpacing = 1.sp,

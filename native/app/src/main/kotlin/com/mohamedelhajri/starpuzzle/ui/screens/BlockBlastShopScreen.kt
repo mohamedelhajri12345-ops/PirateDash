@@ -58,7 +58,8 @@ fun BlockBlastShopScreen(
         1 to R.drawable.bb_cell_basic, 2 to R.drawable.bb_cell_bubble, 3 to R.drawable.bb_cell_bulb,
         4 to R.drawable.bb_cell_circle, 5 to R.drawable.bb_cell_drop, 6 to R.drawable.bb_cell_ghost,
         7 to R.drawable.bb_cell_grass, 8 to R.drawable.bb_cell_leaf, 9 to R.drawable.bb_cell_snowflake,
-        10 to R.drawable.bb_cell_sun
+        10 to R.drawable.bb_cell_sun,
+        11 to R.drawable.bb_cell_gloss_purple
     )
 
     Column(
@@ -227,7 +228,7 @@ fun BlockBlastShopScreen(
                         contentDescription = skin.name,
                         contentScale = ContentScale.Fit,
                         modifier = Modifier.size(34.dp),
-                        colorFilter = ColorFilter.tint(Color(0xFF4D7CFE), BlendMode.Multiply)
+                        colorFilter = if (skin.id == 11) null else ColorFilter.tint(Color(0xFF4D7CFE), BlendMode.Multiply)
                     )
                     Text(skin.name, color = Color.White, fontSize = 10.sp, fontWeight = FontWeight.Bold)
                 }

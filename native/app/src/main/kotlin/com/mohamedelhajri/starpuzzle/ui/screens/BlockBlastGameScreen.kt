@@ -149,6 +149,23 @@ fun BlockBlastGameScreen(
     ).mapValues { cellTex(it.value) }
     val texture = cellTextures[BlockBlastSpec.activeCellSkinId]
 
+    // Block Magic glossy cubes (pre-colored art, drawn WITHOUT a tint).
+    val magicCubes = remember {
+        listOf(
+            R.drawable.bb_cell_gloss_purple to 0xFF9B35DB.toInt(),
+            R.drawable.bb_cell_gloss_blue to 0xFF1E78DC.toInt(),
+            R.drawable.bb_cell_gloss_pink to 0xFFF2609B.toInt(),
+            R.drawable.bb_cell_gloss_yellow to 0xFFF5CB2E.toInt(),
+            R.drawable.bb_cell_gloss_gold to 0xFFE0A623.toInt()
+        ).map { (res, argb) ->
+            MagicCube(
+                bitmap = android.graphics.BitmapFactory.decodeResource(appContext.resources, res).asImageBitmap(),
+                argb = argb
+            )
+        }
+    }
+    val useMagic = BlockBlastSpec.activeCellSkinId == 11
+
     var score by remember { mutableIntStateOf(0) }
     var best by remember { mutableIntStateOf(0) }
     var coins by remember { mutableIntStateOf(0) }
@@ -332,6 +349,14 @@ fun BlockBlastGameScreen(
             .fillMaxSize()
             .background(BbBackground)
     ) {
+        // Nebula artwork under the whole play field (dimmed so blocks stay readable).
+        androidx.compose.foundation.Image(
+            painter = androidx.compose.ui.res.painterResource(R.drawable.bg_nebula),
+            contentDescription = null,
+            contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+            alpha = 0.55f,
+            modifier = Modifier.fillMaxSize()
+        )
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -345,14 +370,15 @@ fun BlockBlastGameScreen(
                 .padding(horizontal = 18.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                "\u2699",
-                color = BbTextSoft,
-                fontSize = 26.sp,
-                modifier = Modifier.clickable {
-                    soundManager.play(SoundManager.Sfx.BACK)
-                    onExit()
-                }
+            androidx.compose.foundation.Image(
+                painter = androidx.compose.ui.res.painterResource(R.drawable.ic_home_3d),
+                contentDescription = "Home",
+                modifier = Modifier
+                    .size(40.dp)
+                    .clickable {
+                        soundManager.play(SoundManager.Sfx.BACK)
+                        onExit()
+                    }
             )
             Spacer(Modifier.weight(1f))
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -454,7 +480,8 @@ fun BlockBlastGameScreen(
                     val y = g.boardY + g.pad + r * (g.cell + g.gap)
                     val color = core.grid[r][c]
                     if (color != null) {
-                        drawBbBlock(color, x, y, g.cell, 0f, texture)
+                        if (useMagic) drawMagicCube(magicCubes, color, x, y, g.cell)
+                        else drawBbBlock(color, x, y, g.cell, 0f, texture)
                     } else {
                         drawRoundRect(
                             color = BbCell,
@@ -529,7 +556,7 @@ fun BlockBlastGameScreen(
                 )
                 val p = core.tray.getOrNull(i)
                 if (p != null && i != draggingIndex) {
-                    drawPiece(p, sx, g.trayY, g.slotW, g.slotH, g.previewCell, texture)
+                    drawPiece(p, sx, g.trayY, g.slotW, g.slotH, g.previewCell, texture, if (useMagic) magicCubes else null)
                 }
             }
 
@@ -702,7 +729,7 @@ fun BlockBlastGameScreen(
                     topLeft = Offset(px + w * 0.06f, py + h + lift * 0.55f),
                     size = Size(w * 0.88f, h * 0.16f)
                 )
-                drawPiece(piece, dragRender.x - w / 2f, dragRender.y - h / 2f - lift, w, h, c, texture)
+                drawPiece(piece, dragRender.x - w / 2f, dragRender.y - h / 2f - lift, w, h, c, texture, if (useMagic) magicCubes else null)
             }
 
             // ---- landing impact ring ----
@@ -929,7 +956,8 @@ private fun geometry(widthPx: Float, heightPx: Float): GameGeometry {
 private fun DrawScope.drawPiece(
     piece: BlockPiece,
     x: Float, y: Float, boxW: Float, boxH: Float, cellPx: Float,
-    texture: ImageBitmap? = null
+    texture: ImageBitmap? = null,
+    magic: List<MagicCube>? = null
 ) {
     val w = piece.cols * cellPx
     val h = piece.rows * cellPx
@@ -938,10 +966,38 @@ private fun DrawScope.drawPiece(
     for (r in 0 until piece.rows) {
         for (c in 0 until piece.cols) {
             if (piece.shape[r][c] == 1) {
-                drawBbBlock(piece.color, ox + c * cellPx, oy + r * cellPx, cellPx - 2f, 0f, texture)
+                if (magic != null) drawMagicCube(magic, piece.color, ox + c * cellPx, oy + r * cellPx, cellPx - 2f)
+                else drawBbBlock(piece.color, ox + c * cellPx, oy + r * cellPx, cellPx - 2f, 0f, texture)
             }
         }
     }
+}
+
+/** One pre-rendered glossy cube and the hue it represents. */
+private class MagicCube(val bitmap: ImageBitmap, val argb: Int)
+
+/** Nearest glossy cube to [color] by squared RGB distance; drawn untinted. */
+private fun DrawScope.drawMagicCube(
+    cubes: List<MagicCube>, color: Int, x: Float, y: Float, cell: Float, alpha: Float = 1f
+) {
+    val cr = (color shr 16) and 0xFF; val cg = (color shr 8) and 0xFF; val cb = color and 0xFF
+    var best = cubes[0]; var bestD = Int.MAX_VALUE
+    for (m in cubes) {
+        val dr = cr - ((m.argb shr 16) and 0xFF)
+        val dg = cg - ((m.argb shr 8) and 0xFF)
+        val db = cb - (m.argb and 0xFF)
+        val d = dr * dr + dg * dg + db * db
+        if (d < bestD) { bestD = d; best = m }
+    }
+    val size = cell.toInt().coerceAtLeast(1)
+    drawImage(
+        image = best.bitmap,
+        srcOffset = IntOffset.Zero,
+        srcSize = IntSize(best.bitmap.width, best.bitmap.height),
+        dstOffset = IntOffset(x.toInt(), y.toInt()),
+        dstSize = IntSize(size, size),
+        alpha = alpha
+    )
 }
 
 /** Glossy 3D block like the real game: dark bottom edge, main face, glossy top.
@@ -998,10 +1054,10 @@ fun BbCoinChip(coins: Int, big: Boolean = false) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Box(
-            Modifier
-                .size(if (big) 26.dp else 20.dp)
-                .background(BbGold, CircleShape)
+        androidx.compose.foundation.Image(
+            painter = androidx.compose.ui.res.painterResource(R.drawable.ic_coins_3d),
+            contentDescription = "Coins",
+            modifier = Modifier.size(if (big) 30.dp else 24.dp)
         )
         Text(
             coins.toString(),

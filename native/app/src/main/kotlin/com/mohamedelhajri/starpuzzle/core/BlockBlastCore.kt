@@ -56,6 +56,11 @@ object BlockBlastSpec {
         Skin(3, "Neon Night", listOf(
             0xFF00E5FF.toInt(), 0xFF7C4DFF.toInt(), 0xFF00E676.toInt(), 0xFFFF4081.toInt(),
             0xFFFFD600.toInt(), 0xFF651FFF.toInt(), 0xFF00BFA5.toInt(), 0xFFFF6D00.toInt()
+        )),
+        // Block Magic: exactly the five glossy cube hues from the art pack.
+        Skin(4, "Block Magic", listOf(
+            0xFF9B35DB.toInt(), 0xFF1E78DC.toInt(), 0xFFF2609B.toInt(), 0xFFF5CB2E.toInt(),
+            0xFFE0A623.toInt(), 0xFF9B35DB.toInt(), 0xFF1E78DC.toInt(), 0xFFF2609B.toInt()
         ))
     )
 
@@ -83,7 +88,8 @@ object BlockBlastSpec {
         CellSkin(7, "Grass"),
         CellSkin(8, "Leaf"),
         CellSkin(9, "Snowflake"),
-        CellSkin(10, "Sun")
+        CellSkin(10, "Sun"),
+        CellSkin(11, "Magic Cubes")
     )
 
     @Volatile var activeCellSkinId: Int = 0
