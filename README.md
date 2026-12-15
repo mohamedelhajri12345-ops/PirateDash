@@ -1,36 +1,6 @@
-# ⭐ لغز النجوم — Star Puzzle
+# Store App
 
-لعبة ألغاز بلوك 2D (اسحب القطع واملأ الشبكة وامسح الصفوف والأعمدة)، مبنية على قاعدة مفتوحة المصدر مجربة بجودة عالية.
+Android commerce app (new project).
 
-> **الترخيص:** GPL-3.0 — هذا المشروع مفتوح المصدر بالكامل ويمتثل لشروط الرخصة. تفاصيل حقوق الجهات المفتوحة المصدر: `LICENSE` و `docs/THIRD_PARTY_LICENSES.md`.
-
-## 🎮 اللعب
-1. اسحب قطع البلوك من الأسفل وضعها على شبكة 10×10
-2. املأ صفاً أو عموداً كاملاً ليمسح ويمنحك نقاطاً
-3. القطع لا تنتهي إلا إذا لم يعد يناسب أي شكل — خطط بذكاء!
-4. سلسلة المسح المتتالية تمنح مكافآت مضاعفة
-
-## 🎨 تعديلاتنا عن الأصل (fork changes)
-1. اسم جديد: *لغز النجوم / Star Puzzle* وهوية جديدة (باقة الأيقونات)
-2. ثيم افتراضي جديد "النجوم": سماء ليلية زرقاء بنجوم ذهبية
-3. معرّف تطبيق جديد: com.mohamedelhajri.starpuzzle
-4. خط بناء تلقائي عبر GitHub Actions ينتج APK + AAB موقّعين مع كل تحديث
-5. **World Puzzle Adventure (v1.3):** 1000 مرحلة / 10 عوالم / خريطة عوالم / نجوم / تحدي يومي / إنجازات وإحصائيات — انظر LEVEL_SYSTEM.md و ARCHITECTURE.md
-
-## 🛠️ البناء
-```bash
-./gradlew :android:assembleRelease :android:bundleRelease
-```
-يتطلب JDK 8 و Android SDK (build-tools 29.0.3).
-
-الملفات الناتجة:
-1. `android/build/outputs/apk/release/` — للتثبيت المباشر
-2. `android/build/outputs/bundle/release/` — للنشر على Google Play
-
-## 💰 خطة الربح (الخطوة القادمة)
-1. دمج Google AdMob: بانر + إعلان بيني عند نهاية الجولة
-2. مكافأة إعادة اللعب بمشاهدة إعلان (rewarded ad)
-3. شراء داخلي لإزالة الإعلانات + ثيمات مدفوعة
-
-## 📜 الرخصة
-GPL-3.0-or-later — كود هذا المشتق متاح بالكامل في هذا المستودع.
+This repository is being reset for a new project. The previous game project was
+moved to the `blockmagic-archive` branch and is no longer part of `main`.
