@@ -17,7 +17,7 @@ android {
 
     signingConfigs {
         release {
-            storeFile file("../../signing/store.keystore")
+            storeFile file("../signing/store.keystore")
             storePassword "dukkanstore2026"
             keyAlias "dukkanstore"
             keyPassword "dukkanstore2026"
