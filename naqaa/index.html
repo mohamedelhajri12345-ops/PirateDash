@@ -96,6 +96,18 @@
   .micro{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:11px;font-size:11.5px;color:var(--ink-2)}
   .micro span{display:flex;align-items:center;gap:5px}
   .dot{width:5px;height:5px;border-radius:50%;background:var(--gold)}
+
+  .pay{display:grid;gap:8px}
+  .pay__opt{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:11px;
+    padding:11px 12px;background:#fdfcf8;cursor:pointer;font-size:13.5px;font-weight:700;color:var(--ink)}
+  .pay__opt input{width:auto;accent-color:var(--green);margin:0}
+  .pay__opt:has(input:checked){border-color:var(--green);background:var(--green-soft);color:var(--green-dark)}
+  .summary{background:#f7f4ea;border:1px solid var(--line);border-radius:13px;padding:13px 14px;margin:6px 0 12px}
+  .summary__row{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--ink-2);margin-bottom:6px}
+  .summary__row b{color:var(--ink);font-weight:800;text-align:left}
+  .summary__total{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed var(--line);
+    padding-top:9px;margin-top:4px;font-size:13px;font-weight:800;color:var(--ink)}
+  .summary__total b{font-size:19px;color:var(--green-dark)}
   .err{display:none;color:var(--danger);font-size:12px;font-weight:700;margin-top:8px}
 
   /* brand strip */
@@ -249,42 +261,82 @@
         <div class="avail"><i></i> الكمية محدودة من هذه الدفعة</div>
 
         <form class="quick" id="quickForm" novalidate>
-          <h2>للطلب، املأ معلوماتك هنا 👇</h2>
-          <p>نتصل بك لتأكيد الطلب، والدفع يكون عند الاستلام.</p>
+          <h2>أكمل طلبك هنا 👇</h2>
+          <p>نفس بيانات الطلب المطلوبة عند تاجر: الاسم، الهاتف، المنطقة، العنوان، العنوان الوطني، وطريقة الدفع.</p>
+
+          <div class="fld">
+            <label for="q_name">الاسم الكامل *</label>
+            <input id="q_name" name="name" type="text" autocomplete="name" placeholder="الاسم الكامل" required>
+          </div>
+
           <div class="row2">
             <div class="fld">
-              <label for="q_name">الاسم الكامل</label>
-              <input id="q_name" name="name" type="text" autocomplete="name" placeholder="الاسم الكامل" required>
-            </div>
-            <div class="fld">
-              <label for="q_phone">رقم الهاتف</label>
+              <label for="q_phone">رقم الهاتف *</label>
               <input id="q_phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="05XXXXXXXX" required>
             </div>
-          </div>
-          <div class="row2">
             <div class="fld">
-              <label for="q_city">المدينة / المنطقة</label>
-              <input id="q_city" name="city" type="text" autocomplete="address-level2" placeholder="المدينة أو المنطقة" required>
-            </div>
-            <div class="fld">
-              <label for="q_qty">الكمية</label>
-              <select id="q_qty" name="qty">
-                <option value="1">حبة واحدة</option>
-                <option value="2" selected>عرض حبتين</option>
-                <option value="3">ثلاث حبات</option>
+              <label for="q_region">المنطقة *</label>
+              <select id="q_region" name="region" required>
+                <option value="">اختر المنطقة</option>
+                <option>الرياض</option>
+                <option>مكة المكرمة</option>
+                <option>المدينة المنورة</option>
+                <option>القصيم</option>
+                <option>الشرقية</option>
+                <option>عسير</option>
+                <option>تبوك</option>
+                <option>حائل</option>
+                <option>الحدود الشمالية</option>
+                <option>جازان</option>
+                <option>نجران</option>
+                <option>الباحة</option>
+                <option>الجوف</option>
+                <option>المنطقة الشرقية</option>
+                <option>مدينة أخرى</option>
               </select>
             </div>
           </div>
+
           <div class="fld">
-            <label for="q_address">العنوان بالتفصيل</label>
-            <textarea id="q_address" name="address" autocomplete="street-address" placeholder="الحي، الشارع، رقم المنزل، أقرب معلم" required></textarea>
+            <label for="q_address">العنوان *</label>
+            <textarea id="q_address" name="address" autocomplete="street-address" placeholder="الحي، الشارع، رقم المبنى، أقرب معلم" required></textarea>
           </div>
+
           <div class="fld">
-            <label for="q_notes">ملاحظات (اختياري)</label>
-            <input id="q_notes" name="notes" type="text" placeholder="وقت مناسب للاتصال مثلاً">
+            <label for="q_national">العنوان الوطني</label>
+            <input id="q_national" name="national" type="text" inputmode="numeric" placeholder="مثال: 1111 XXXX">
+            <div style="font-size:11px;color:var(--muted);margin-top:5px">العنوان الوطني = توصيل أدق وأسرع، وتجربة إرجاع أسهل.</div>
           </div>
-          <button class="cta" type="submit">اضغط هنا للطلب · الدفع عند الاستلام</button>
-          <div class="err" id="quickErr">تأكد من الاسم ورقم هاتف صحيح والعنوان قبل التأكيد.</div>
+
+          <div class="fld">
+            <label for="q_notes">أي تعليمات خاصة</label>
+            <input id="q_notes" name="notes" type="text" placeholder="وقت مناسب للاتصال، ملاحظة على التغليف…">
+          </div>
+
+          <div class="fld">
+            <label>طريقة الدفع *</label>
+            <div class="pay">
+              <label class="pay__opt">
+                <input type="radio" name="payment" value="الدفع عند الاستلام" checked>
+                <span>الدفع عند الاستلام</span>
+              </label>
+              <label class="pay__opt">
+                <input type="radio" name="payment" value="قسط أو ادفع الآن">
+                <span>قسط أو ادفع الآن</span>
+              </label>
+            </div>
+          </div>
+
+          <input type="hidden" id="q_qty" name="qty" value="2">
+          <div class="summary">
+            <div class="summary__row"><span>المنتج</span><b>مغناطيس ثلاجة مخصص للقرآن</b></div>
+            <div class="summary__row"><span>الكمية</span><b id="sumQty">عرض حبتين</b></div>
+            <div class="summary__row"><span>طريقة الدفع</span><b id="sumPay">الدفع عند الاستلام</b></div>
+            <div class="summary__total"><span>المجموع</span><b><span id="sumTotal">189</span> ر.س</b></div>
+          </div>
+
+          <button class="cta" type="submit">تأكيد الطلب (<span id="btnTotal">189</span> ر.س)</button>
+          <div class="err" id="quickErr">تأكد من الاسم، رقم هاتف صحيح، المنطقة، والعنوان قبل التأكيد.</div>
           <div class="micro">
             <span><i class="dot"></i> الدفع عند الاستلام</span>
             <span><i class="dot"></i> تأكيد هاتفي قبل الإرسال</span>
@@ -476,68 +528,98 @@
 
 <script>
   (function () {
-    // ====== edit these four values only ======
-    var WHATSAPP = "212650164604";        // your number, international format, digits only
+    // ====== edit these values only ======
+    var WHATSAPP = "212650164604";        // digits only, international format
     var PRODUCT  = "مغناطيس ثلاجة مخصص للقرآن";
     var CURRENCY = "ر.س";
     var OFFERS   = { "1": 105, "2": 189, "3": 259 };
-    // ========================================
+    var QTY_LABEL = { "1": "حبة واحدة", "2": "عرض حبتين", "3": "ثلاث حبات" };
+    // ====================================
 
-    var qtySelect = document.getElementById("q_qty");
-    var stickyPrice = document.getElementById("stickyPrice");
-    var heroPrice = document.getElementById("heroPrice");
     var form = document.getElementById("quickForm");
     var err = document.getElementById("quickErr");
+    var qtySelect = document.getElementById("q_qty");
+    var sumQty = document.getElementById("sumQty");
+    var sumPay = document.getElementById("sumPay");
+    var sumTotal = document.getElementById("sumTotal");
+    var btnTotal = document.getElementById("btnTotal");
+    var stickyPrice = document.getElementById("stickyPrice");
     var bundles = document.querySelectorAll(".bundle");
 
-    function setQty(n) {
-      qtySelect.value = String(n);
+    function currentQty() {
+      return qtySelect ? qtySelect.value : (document.querySelector('input[name="qty"]:checked') || {}).value || "2";
+    }
+
+    function currentPrice() {
+      return OFFERS[currentQty()] || OFFERS["1"];
+    }
+
+    function currentPayment() {
+      var el = document.querySelector('input[name="payment"]:checked');
+      return el ? el.value : "الدفع عند الاستلام";
+    }
+
+    function refresh() {
+      var q = currentQty(), p = currentPrice();
+      if (sumQty) sumQty.textContent = QTY_LABEL[q] || q;
+      if (sumPay) sumPay.textContent = currentPayment();
+      if (sumTotal) sumTotal.textContent = p;
+      if (btnTotal) btnTotal.textContent = p;
+      if (stickyPrice) stickyPrice.textContent = p + " " + CURRENCY;
       bundles.forEach(function (b) {
-        b.classList.toggle("on", b.getAttribute("data-qty") === String(n));
+        b.classList.toggle("on", b.getAttribute("data-qty") === String(q));
       });
-      var price = OFFERS[String(n)] || OFFERS["1"];
-      stickyPrice.textContent = price + " " + CURRENCY;
-      heroPrice.textContent = OFFERS["1"];
     }
 
     bundles.forEach(function (b) {
       b.addEventListener("click", function () {
-        setQty(b.getAttribute("data-qty"));
-        document.getElementById("quickForm").scrollIntoView({ behavior: "smooth", block: "center" });
+        var q = b.getAttribute("data-qty");
+        if (qtySelect) qtySelect.value = q;
+        refresh();
+        form.scrollIntoView({ behavior: "smooth", block: "center" });
       });
     });
 
-    qtySelect.addEventListener("change", function () { setQty(qtySelect.value); });
+    if (qtySelect) qtySelect.addEventListener("change", refresh);
+    document.querySelectorAll('input[name="payment"]').forEach(function (r) {
+      r.addEventListener("change", refresh);
+    });
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
       var name = document.getElementById("q_name").value.trim();
       var phone = document.getElementById("q_phone").value.trim();
-      var city = document.getElementById("q_city").value.trim();
+      var region = document.getElementById("q_region").value.trim();
       var address = document.getElementById("q_address").value.trim();
+      var national = document.getElementById("q_national").value.trim();
       var notes = document.getElementById("q_notes").value.trim();
+      var payment = currentPayment();
+      var qty = currentQty();
+      var price = currentPrice();
       var digits = phone.replace(/\D/g, "");
 
-      if (name.length < 3 || digits.length < 9 || city.length < 2 || address.length < 6) {
+      if (name.length < 3 || digits.length < 9 || !region || address.length < 6) {
         err.style.display = "block";
+        err.scrollIntoView({ behavior: "smooth", block: "center" });
         return;
       }
       err.style.display = "none";
 
-      var qty = qtySelect.value;
-      var price = OFFERS[qty] || OFFERS["1"];
+      // Order text mirrors the Taager order sheet so it can be pasted as-is.
       var lines = [
         "طلب جديد — نور القرآن",
-        "المنتج: " + PRODUCT + " (عرض " + (qty === "1" ? "حبة واحدة" : qty === "2" ? "حبتين" : "ثلاث حبات") + ")",
+        "المنتج: " + PRODUCT + " (" + (QTY_LABEL[qty] || qty) + ")",
         "الكمية: " + qty,
         "المبلغ: " + price + " " + CURRENCY,
-        "الاسم: " + name,
-        "الهاتف: " + phone,
-        "المدينة/المنطقة: " + city,
+        "",
+        "الاسم الكامل: " + name,
+        "رقم الهاتف: " + phone,
+        "المنطقة: " + region,
         "العنوان: " + address
       ];
-      if (notes) lines.push("ملاحظات: " + notes);
-      lines.push("طريقة الدفع: عند الاستلام");
+      if (national) lines.push("العنوان الوطني: " + national);
+      if (notes) lines.push("أي تعليمات خاصة: " + notes);
+      lines.push("طريقة الدفع: " + payment);
 
       window.open("https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener");
 
@@ -545,7 +627,7 @@
       // if (window.fbq) fbq('track','Purchase',{value:price,currency:'SAR'});
     });
 
-    setQty("2");
+    refresh();
   })();
 </script>
 </body>
