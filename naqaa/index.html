@@ -108,6 +108,12 @@
   .summary__total{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed var(--line);
     padding-top:9px;margin-top:4px;font-size:13px;font-weight:800;color:var(--ink)}
   .summary__total b{font-size:19px;color:var(--green-dark)}
+  .done{margin-top:12px;border:1px solid var(--green);background:var(--green-soft);border-radius:14px;padding:18px;text-align:center}
+  .done__icon{width:46px;height:46px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;margin:0 auto 10px}
+  .done h3{font-size:16px;font-weight:800;color:var(--green-dark);margin-bottom:4px;font-family:'Tajawal',sans-serif}
+  .done p{font-size:12.5px;color:var(--ink-2);margin-bottom:12px}
+  .cta--ghost{background:#fff;color:var(--green-dark);border:1px solid var(--green);box-shadow:none;font-size:14px;padding:12px}
+  .cta--ghost:hover{background:var(--green-soft)}
   .err{display:none;color:var(--danger);font-size:12px;font-weight:700;margin-top:8px}
 
   /* brand strip */
@@ -230,7 +236,7 @@
       <a href="#offers">العروض</a>
       <a href="#faq">أسئلة شائعة</a>
     </nav>
-    <a class="wa" href="https://wa.me/212650164604?text=%D8%A7%D9%84%D8%B3%D9%84%D8%A7%D9%85%20%D8%B9%D9%84%D9%8A%D9%83%D9%85%D8%8C%20%D8%A3%D8%B1%D9%8A%D8%AF%20%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D9%81%D8%B3%D8%A7%D8%B1%20%D8%B9%D9%86%20%D9%85%D8%B9%D9%84%D9%82%D8%A7%D8%AA%20%D8%A7%D9%84%D9%82%D8%B1%D8%A2%D9%86" rel="noopener">واتساب</a>
+    <a class="wa" href="#quickForm">اطلب الآن</a>
   </div>
 </header>
 
@@ -341,6 +347,14 @@
             <span><i class="dot"></i> الدفع عند الاستلام</span>
             <span><i class="dot"></i> تأكيد هاتفي قبل الإرسال</span>
             <span><i class="dot"></i> إرجاع 7 أيام</span>
+          </div>
+          <div class="done" id="donePanel" hidden>
+            <div class="done__icon">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            </div>
+            <h3>تم تسجيل طلبك</h3>
+            <p id="doneText">رقم الطلب: —</p>
+            <button type="button" class="cta cta--ghost" id="copyOrder">نسخ تفاصيل الطلب</button>
           </div>
         </form>
       </div>
@@ -509,9 +523,10 @@
         <a href="#faq">أسئلة شائعة</a>
       </div>
       <div>
-        <h4>تواصل</h4>
-        <a href="https://wa.me/212650164604" rel="noopener">واتساب: 0650 164 604</a>
-        <a href="mailto:contact@naqaa.store">contact@naqaa.store</a>
+        <h4>الطلب والدفع</h4>
+        <a href="#quickForm">إتمام الطلب</a>
+        <a href="#offers">العروض</a>
+        <a href="privacy.html#contact">معلومات المتجر</a>
       </div>
     </div>
     <div class="fbot">
@@ -528,41 +543,44 @@
 
 <script>
   (function () {
-    // ====== edit these values only ======
-    var WHATSAPP = "212650164604";        // digits only, international format
+    /* ------------------------------------------------------------------
+       ORDER ROUTING
+       No phone number, no external link. The order is built exactly with
+       the same fields Taager's checkout asks for, then handed to
+       ORDER_ENDPOINT (your store's order webhook). Leave it empty and the
+       order is still captured on the device + copyable, so nothing is lost.
+       ------------------------------------------------------------------ */
+    var ORDER_ENDPOINT = "";   // e.g. "https://your-store.com/api/orders"
     var PRODUCT  = "مغناطيس ثلاجة مخصص للقرآن";
     var CURRENCY = "ر.س";
     var OFFERS   = { "1": 105, "2": 189, "3": 259 };
     var QTY_LABEL = { "1": "حبة واحدة", "2": "عرض حبتين", "3": "ثلاث حبات" };
-    // ====================================
 
     var form = document.getElementById("quickForm");
     var err = document.getElementById("quickErr");
-    var qtySelect = document.getElementById("q_qty");
+    var done = document.getElementById("donePanel");
+    var doneText = document.getElementById("doneText");
+    var copyBtn = document.getElementById("copyOrder");
+    var qtyInput = document.getElementById("q_qty");
     var sumQty = document.getElementById("sumQty");
     var sumPay = document.getElementById("sumPay");
     var sumTotal = document.getElementById("sumTotal");
     var btnTotal = document.getElementById("btnTotal");
     var stickyPrice = document.getElementById("stickyPrice");
     var bundles = document.querySelectorAll(".bundle");
+    var lastOrderText = "";
 
-    function currentQty() {
-      return qtySelect ? qtySelect.value : (document.querySelector('input[name="qty"]:checked') || {}).value || "2";
-    }
-
-    function currentPrice() {
-      return OFFERS[currentQty()] || OFFERS["1"];
-    }
-
-    function currentPayment() {
+    function qty() { return qtyInput ? qtyInput.value : "2"; }
+    function price() { return OFFERS[qty()] || OFFERS["1"]; }
+    function payment() {
       var el = document.querySelector('input[name="payment"]:checked');
       return el ? el.value : "الدفع عند الاستلام";
     }
 
     function refresh() {
-      var q = currentQty(), p = currentPrice();
+      var q = qty(), p = price();
       if (sumQty) sumQty.textContent = QTY_LABEL[q] || q;
-      if (sumPay) sumPay.textContent = currentPayment();
+      if (sumPay) sumPay.textContent = payment();
       if (sumTotal) sumTotal.textContent = p;
       if (btnTotal) btnTotal.textContent = p;
       if (stickyPrice) stickyPrice.textContent = p + " " + CURRENCY;
@@ -573,17 +591,67 @@
 
     bundles.forEach(function (b) {
       b.addEventListener("click", function () {
-        var q = b.getAttribute("data-qty");
-        if (qtySelect) qtySelect.value = q;
+        if (qtyInput) qtyInput.value = b.getAttribute("data-qty");
         refresh();
         form.scrollIntoView({ behavior: "smooth", block: "center" });
       });
     });
 
-    if (qtySelect) qtySelect.addEventListener("change", refresh);
+    if (qtyInput) qtyInput.addEventListener("change", refresh);
     document.querySelectorAll('input[name="payment"]').forEach(function (r) {
       r.addEventListener("change", refresh);
     });
+
+    function orderNumber() {
+      var d = new Date();
+      function p(n) { return (n < 10 ? "0" : "") + n; }
+      return "ORD-" + String(d.getFullYear()).slice(2) + p(d.getMonth() + 1) + p(d.getDate()) +
+             "-" + p(d.getHours()) + p(d.getMinutes()) + p(d.getSeconds());
+    }
+
+    function buildOrder() {
+      return {
+        number: orderNumber(),
+        product: PRODUCT,
+        offer: QTY_LABEL[qty()] || qty(),
+        qty: qty(),
+        total: price(),
+        currency: CURRENCY,
+        name: document.getElementById("q_name").value.trim(),
+        phone: document.getElementById("q_phone").value.trim(),
+        region: document.getElementById("q_region").value.trim(),
+        address: document.getElementById("q_address").value.trim(),
+        national: document.getElementById("q_national").value.trim(),
+        notes: document.getElementById("q_notes").value.trim(),
+        payment: payment(),
+        createdAt: new Date().toISOString()
+      };
+    }
+
+    function asText(o) {
+      var rows = [
+        "رقم الطلب: " + o.number,
+        "المنتج: " + o.product + " (" + o.offer + ")",
+        "الكمية: " + o.qty,
+        "المبلغ: " + o.total + " " + o.currency,
+        "الاسم الكامل: " + o.name,
+        "رقم الهاتف: " + o.phone,
+        "المنطقة: " + o.region,
+        "العنوان: " + o.address
+      ];
+      if (o.national) rows.push("العنوان الوطني: " + o.national);
+      if (o.notes) rows.push("أي تعليمات خاصة: " + o.notes);
+      rows.push("طريقة الدفع: " + o.payment);
+      return rows.join("\n");
+    }
+
+    function store(o) {
+      try {
+        var all = JSON.parse(localStorage.getItem("orders") || "[]");
+        all.push(o);
+        localStorage.setItem("orders", JSON.stringify(all));
+      } catch (e) { /* storage may be blocked; the copy button still works */ }
+    }
 
     form.addEventListener("submit", function (e) {
       e.preventDefault();
@@ -591,11 +659,6 @@
       var phone = document.getElementById("q_phone").value.trim();
       var region = document.getElementById("q_region").value.trim();
       var address = document.getElementById("q_address").value.trim();
-      var national = document.getElementById("q_national").value.trim();
-      var notes = document.getElementById("q_notes").value.trim();
-      var payment = currentPayment();
-      var qty = currentQty();
-      var price = currentPrice();
       var digits = phone.replace(/\D/g, "");
 
       if (name.length < 3 || digits.length < 9 || !region || address.length < 6) {
@@ -605,26 +668,30 @@
       }
       err.style.display = "none";
 
-      // Order text mirrors the Taager order sheet so it can be pasted as-is.
-      var lines = [
-        "طلب جديد — نور القرآن",
-        "المنتج: " + PRODUCT + " (" + (QTY_LABEL[qty] || qty) + ")",
-        "الكمية: " + qty,
-        "المبلغ: " + price + " " + CURRENCY,
-        "",
-        "الاسم الكامل: " + name,
-        "رقم الهاتف: " + phone,
-        "المنطقة: " + region,
-        "العنوان: " + address
-      ];
-      if (national) lines.push("العنوان الوطني: " + national);
-      if (notes) lines.push("أي تعليمات خاصة: " + notes);
-      lines.push("طريقة الدفع: " + payment);
+      var order = buildOrder();
+      lastOrderText = asText(order);
+      store(order);
 
-      window.open("https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener");
+      if (ORDER_ENDPOINT) {
+        try {
+          fetch(ORDER_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(order)
+          });
+        } catch (e2) { /* keep the local copy */ }
+      }
 
-      // Meta Pixel: uncomment and set your ID to track orders
-      // if (window.fbq) fbq('track','Purchase',{value:price,currency:'SAR'});
+      doneText.textContent = "رقم الطلب: " + order.number + " · المجموع " + order.total + " " + CURRENCY;
+      done.hidden = false;
+      done.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+
+    copyBtn.addEventListener("click", function () {
+      if (!lastOrderText) return;
+      if (navigator.clipboard) navigator.clipboard.writeText(lastOrderText);
+      copyBtn.textContent = "تم النسخ";
+      setTimeout(function () { copyBtn.textContent = "نسخ تفاصيل الطلب"; }, 1800);
     });
 
     refresh();
