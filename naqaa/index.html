@@ -7,7 +7,7 @@
 <meta name="description" content="مغناطيس ثلاجة مخصص للقرآن: مشغل قرآن ومغناطيس في تصميم واحد، بطارية قابلة للشحن USB-C، صوت واضح. عرض حبتين. الدفع عند الاستلام.">
 <meta property="og:title" content="مغناطيس ثلاجة مخصص للقرآن · عرض حبتين">
 <meta property="og:description" content="استمع للقرآن في أي وقت: مشغل ومغناطيس في قطعة واحدة. الدفع عند الاستلام.">
-<meta property="og:image" content="assets/quran_magnet.jpg">
+<meta property="og:image" content="assets/product_2.jpg">
 <meta property="og:type" content="product">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -18,7 +18,7 @@
     --ink-2:#4f5b53;
     --muted:#8a938c;
     --line:#e6e2d6;
-    --cream:#fbf9f4;
+    --cream:#ffffff;
     --card:#ffffff;
     --green:#0d5c46;
     --green-dark:#083f30;
@@ -46,7 +46,7 @@
   @keyframes slide{from{transform:translateX(0)}to{transform:translateX(50%)}}
 
   /* header */
-  header{position:sticky;top:0;z-index:40;background:rgba(251,249,244,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+  header{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
   .head{display:flex;align-items:center;gap:12px;height:60px}
   .brand{font-family:'Amiri',serif;font-weight:700;font-size:21px;line-height:1}
   .brand small{display:block;font-family:'Tajawal',sans-serif;font-size:9px;font-weight:600;color:var(--muted);letter-spacing:2.4px;margin-top:3px}
@@ -56,7 +56,7 @@
 
   /* hero */
   .hero{display:grid;grid-template-columns:1fr 1fr;gap:40px;padding:34px 0 8px;align-items:start}
-  .media{position:relative;border-radius:24px;overflow:hidden;background:#eee9dd;border:1px solid var(--line)}
+  .media{position:relative;border-radius:24px;overflow:hidden;background:#fff;border:1px solid var(--line)}
   .media img{width:100%;aspect-ratio:1;object-fit:cover}
   .media .tag{position:absolute;inset-block-start:14px;inset-inline-start:14px;background:var(--gold);color:#fff;font-size:11.5px;font-weight:800;padding:6px 12px;border-radius:999px}
   .media .tag2{position:absolute;inset-block-start:48px;inset-inline-start:14px;background:rgba(13,92,70,.94);color:#fff;font-size:11.5px;font-weight:800;padding:6px 12px;border-radius:999px}
@@ -83,7 +83,7 @@
   .fld label{display:block;font-size:11.5px;font-weight:700;color:var(--ink-2);margin-bottom:5px}
   input,select,textarea{
     width:100%;font-family:inherit;font-size:14px;padding:12px 13px;border:1px solid var(--line);
-    border-radius:11px;background:#fdfcf8;color:var(--ink);outline:none;transition:border-color .15s;
+    border-radius:11px;background:#fff;color:var(--ink);outline:none;transition:border-color .15s;
   }
   input:focus,textarea:focus,select:focus{border-color:var(--green)}
   textarea{min-height:62px;resize:vertical}
@@ -99,10 +99,10 @@
 
   .pay{display:grid;gap:8px}
   .pay__opt{display:flex;align-items:center;gap:9px;border:1px solid var(--line);border-radius:11px;
-    padding:11px 12px;background:#fdfcf8;cursor:pointer;font-size:13.5px;font-weight:700;color:var(--ink)}
+    padding:11px 12px;background:#fff;cursor:pointer;font-size:13.5px;font-weight:700;color:var(--ink)}
   .pay__opt input{width:auto;accent-color:var(--green);margin:0}
   .pay__opt:has(input:checked){border-color:var(--green);background:var(--green-soft);color:var(--green-dark)}
-  .summary{background:#f7f4ea;border:1px solid var(--line);border-radius:13px;padding:13px 14px;margin:6px 0 12px}
+  .summary{background:#f7f8f7;border:1px solid var(--line);border-radius:13px;padding:13px 14px;margin:6px 0 12px}
   .summary__row{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--ink-2);margin-bottom:6px}
   .summary__row b{color:var(--ink);font-weight:800;text-align:left}
   .summary__total{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed var(--line);
@@ -124,14 +124,14 @@
   .bullets li{list-style:none;display:flex;gap:10px;font-size:15px;color:var(--ink-2);align-items:flex-start}
   .bullets li span{color:var(--gold);font-weight:900}
   .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 10px 26px -22px rgba(20,35,28,.35)}
   .card h3{font-size:15.5px;font-weight:700;margin-bottom:6px;font-family:'Tajawal',sans-serif}
   .card p{font-size:13.5px;color:var(--ink-2)}
   .ico{width:38px;height:38px;border-radius:12px;background:var(--green-soft);color:var(--green);display:grid;place-items:center;font-weight:900;margin-bottom:10px;font-size:17px}
 
   /* steps */
   .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;counter-reset:s}
-  .step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;position:relative}
+  .step{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;position:relative;box-shadow:0 10px 26px -22px rgba(20,35,28,.35)}
   .step b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--gold);color:#fff;font-size:14px;margin-bottom:10px}
   .step h3{font-size:15px;font-weight:700;margin-bottom:5px;font-family:'Tajawal',sans-serif}
   .step p{font-size:13.5px;color:var(--ink-2)}
@@ -151,7 +151,7 @@
     cursor:pointer;transition:border-color .15s,transform .15s;position:relative;
   }
   .bundle:hover{transform:translateY(-2px)}
-  .bundle.on{border-color:var(--green);background:#fbfdfc}
+  .bundle.on{border-color:var(--green);background:#fff}
   .bundle .lbl{font-size:13px;font-weight:800;color:var(--ink)}
   .bundle .pr{font-size:24px;font-weight:900;color:var(--green-dark);margin:6px 0 2px}
   .bundle .pr small{font-size:11px;font-weight:800}
@@ -162,7 +162,7 @@
 
   /* trust */
   .trust{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
-  .trust div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+  .trust div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center;box-shadow:0 10px 26px -22px rgba(20,35,28,.3)}
   .trust strong{display:block;font-size:13.5px;margin-bottom:3px}
   .trust small{color:var(--muted);font-size:11.5px}
 
@@ -214,10 +214,10 @@
 
 <div class="bar-top" aria-hidden="true">
   <div class="bar-top__in">
-    <span>🚚 توصيل إلى باب المنزل</span><span>|</span><span>💳 الدفع عند الاستلام</span><span>|</span>
-    <span>✨ عرض خاص لفترة محدودة</span><span>|</span><span>🔁 إرجاع خلال 7 أيام</span><span>|</span>
-    <span>🚚 توصيل إلى باب المنزل</span><span>|</span><span>💳 الدفع عند الاستلام</span><span>|</span>
-    <span>✨ عرض خاص لفترة محدودة</span><span>|</span><span>🔁 إرجاع خلال 7 أيام</span><span>|</span>
+    <span>توصيل إلى باب المنزل</span><span>·</span><span>الدفع عند الاستلام</span><span>·</span>
+    <span>عرض خاص لفترة محدودة</span><span>·</span><span>إرجاع خلال 7 أيام</span><span>·</span>
+    <span>توصيل إلى باب المنزل</span><span>·</span><span>الدفع عند الاستلام</span><span>·</span>
+    <span>عرض خاص لفترة محدودة</span><span>·</span><span>إرجاع خلال 7 أيام</span><span>·</span>
   </div>
 </div>
 
@@ -240,7 +240,7 @@
       <div class="media">
         <span class="tag">عرض حبتين</span>
         <span class="tag2">مغناطيس + مشغل قرآن</span>
-        <img src="assets/quran_magnet.jpg" alt="مغناطيس ثلاجة مخصص للقرآن، قطعتان" width="600" height="600">
+        <img src="assets/product_2.jpg" alt="مغناطيس ثلاجة مخصص للقرآن، قطعتان" width="1024" height="1024">
       </div>
 
       <div>
@@ -261,7 +261,7 @@
         <div class="avail"><i></i> الكمية محدودة من هذه الدفعة</div>
 
         <form class="quick" id="quickForm" novalidate>
-          <h2>أكمل طلبك هنا 👇</h2>
+          <h2>أكمل طلبك هنا</h2>
           <p>نفس بيانات الطلب المطلوبة عند تاجر: الاسم، الهاتف، المنطقة، العنوان، العنوان الوطني، وطريقة الدفع.</p>
 
           <div class="fld">
@@ -367,17 +367,17 @@
       </ul>
 
       <div class="grid3" style="margin-top:30px">
-        <div class="card"><div class="ico">🔊</div><h3>صوت واضح</h3><p>صوت نقي يمنحك تجربة استماع مريحة في البيت أو المكتب أو مكان الصلاة.</p></div>
-        <div class="card"><div class="ico">🔋</div><h3>شحن USB-C</h3><p>يشحن بسهولة عبر منفذ USB-C المتوفر في كل بيت، بلا كابلات خاصة.</p></div>
-        <div class="card"><div class="ico">🧲</div><h3>مغناطيس قوي</h3><p>يثبت على الأسطح المعدنية بسهولة وثبات، بلا مسامير ولا لاصق.</p></div>
-        <div class="card"><div class="ico">📏</div><h3>حجم صغير</h3><p>خفيف وصغير، تقدر تحطه في الثلاجة، الخزانة، أو تاخذه معاك.</p></div>
-        <div class="card"><div class="ico">🎁</div><h3>هدية مناسبة</h3><p>هدية بسيطة ومعبرة للأهل والأصدقاء، ولكل من أحب الاستماع للقرآن.</p></div>
-        <div class="card"><div class="ico">🏠</div><h3>يناسب كل مكان</h3><p>تصميم أنيق يناسب البيت والمكتب وأماكن الصلاة والمحلات.</p></div>
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 6a9 9 0 0 1 0 12"/></svg></div><h3>صوت واضح</h3><p>صوت نقي يمنحك تجربة استماع مريحة في البيت أو المكتب أو مكان الصلاة.</p></div>
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="8" width="16" height="8" rx="2"/><path d="M21 11v2"/><path d="M6 11v2M10 11v2"/></svg></div><h3>شحن USB-C</h3><p>يشحن بسهولة عبر منفذ USB-C المتوفر في كل بيت، بلا كابلات خاصة.</p></div>
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3v9a6 6 0 0 0 12 0V3"/><path d="M6 8h4M14 8h4"/></svg></div><h3>مغناطيس قوي</h3><p>يثبت على الأسطح المعدنية بسهولة وثبات، بلا مسامير ولا لاصق.</p></div>
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5"/><path d="M20 15v5h-5"/><path d="M4 4l6 6M20 20l-6-6"/></svg></div><h3>حجم صغير</h3><p>خفيف وصغير، تقدر تحطه في الثلاجة، الخزانة، أو تاخذه معاك.</p></div>
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M12 8v12M3 12h18"/><path d="M12 8S10 3 7.5 4.5 9 8 12 8s4.5-2 2-3.5S12 8 12 8z"/></svg></div><h3>هدية مناسبة</h3><p>هدية بسيطة ومعبرة للأهل والأصدقاء، ولكل من أحب الاستماع للقرآن.</p></div>
+        <div class="card"><div class="ico"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg></div><h3>يناسب كل مكان</h3><p>تصميم أنيق يناسب البيت والمكتب وأماكن الصلاة والمحلات.</p></div>
       </div>
     </div>
   </section>
 
-  <section id="how" style="background:#f4f1e7">
+  <section id="how" style="background:#f7f8f7">
     <div class="wrap">
       <div class="head-sec">
         <h2>طريقة الاستعمال</h2>
@@ -393,7 +393,7 @@
 
   <section>
     <div class="wrap gal">
-      <img src="assets/quran_magnet.jpg" alt="تفاصيل مغناطيس الثلاجة الخاص بالقرآن" width="600" height="600" loading="lazy">
+      <img src="assets/product_1.jpg" alt="تفاصيل مغناطيس الثلاجة الخاص بالقرآن" width="1024" height="1024" loading="lazy">
       <div class="inbox">
         <h3>ما تحصل عليه في الطلب</h3>
         <ul>
@@ -441,10 +441,10 @@
   <section style="padding-top:0">
     <div class="wrap">
       <div class="trust">
-        <div><strong>🚚 توصيل لباب المنزل</strong><small>حسب المدينة</small></div>
-        <div><strong>💳 الدفع عند الاستلام</strong><small>ما تخلصش قبل</small></div>
-        <div><strong>🛡 منتج أصلي</strong><small>جودة مضمونة</small></div>
-        <div><strong>🔁 إرجاع 7 أيام</strong><small>إذا كان فيه عيب</small></div>
+        <div><strong>توصيل لباب المنزل</strong><small>حسب المدينة</small></div>
+        <div><strong>الدفع عند الاستلام</strong><small>ما تخلصش قبل</small></div>
+        <div><strong>منتج أصلي</strong><small>جودة مضمونة</small></div>
+        <div><strong>إرجاع 7 أيام</strong><small>إذا كان فيه عيب</small></div>
       </div>
     </div>
   </section>
